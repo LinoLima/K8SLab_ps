@@ -1,0 +1,38 @@
+# ============================================================
+# TASK 6: Taint a Node and Schedule a Pod that Tolerates it
+# ============================================================
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: toleration-pod
+spec:
+  tolerations:
+    - key: "dedicated"
+      operator: "Equal"
+      value: "special"
+      effect: "NoSchedule"
+
+  containers:
+    - name: nginx-toleration
+      image: nginx
+      ports:
+        - containerPort: 80
+
+# ============================================================
+# COMMANDS TO APPLY AND VERIFY
+# ============================================================
+
+# STEP 1: Taint a node:
+#   kubectl get nodes
+#   kubectl taint node minikube dedicated=special:NoSchedule
+
+# Verify the taint was applied:
+#   kubectl describe node minikube | grep -A5 Taints
+
+# STEP 2: Apply the Pod with the matching toleration:
+#   kubectl apply -f K8sLab_Paulino_Sosa_Task6.yaml
+
+# STEP 3: Verify the Pod was scheduled:
+#   kubectl get pod toleration-pod -o wide
+#   kubectl describe pod toleration-pod

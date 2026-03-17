@@ -1,0 +1,36 @@
+# ============================================================
+# TASK 5: Schedule a Pod on a specific Node using nodeSelector
+# ============================================================
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ssd-pod # Name of the node-constrained Pod
+spec:
+  nodeSelector:
+    disktype: ssd # Only schedule this Pod on nodes labeled disktype=ssd
+
+  containers:
+    - name: nginx-ssd
+      image: nginx
+      ports:
+        - containerPort: 80
+
+# ============================================================
+# COMMANDS TO APPLY AND VERIFY
+# ============================================================
+
+# STEP 1: First, label a node so the scheduler can find a match.
+#   kubectl get nodes
+
+# Add the disktype=ssd label to a specific node:
+#   kubectl label node minikube disktype=ssd
+
+# Confirm the label was applied:
+#   kubectl get nodes --show-labels | grep disktype
+
+# STEP 2: Apply the Pod manifest:
+#   kubectl apply -f K8sLab_Paulino_Sosa_Task5.yaml
+
+# STEP 3: Verify the Pod was scheduled to the labeled node:
+#   kubectl get pod ssd-pod -o wide

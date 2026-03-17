@@ -1,0 +1,29 @@
+# ============================================================
+# TASK 1: Create a Pod using a YAML file and verify its status
+# ============================================================
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+spec:
+  containers:
+    - name: nginx-container
+      image: nginx:latest
+      ports:
+        - containerPort: 80
+
+# ============================================================
+# COMMANDS TO APPLY AND VERIFY
+# ============================================================
+
+# Apply the YAML file to create the Pod in the cluster:
+#   kubectl apply -f K8sLab_Paulino_Sosa_Task1.yaml
+
+# Verify the Pod is running:
+#   kubectl get pod nginx-pod
+
+# Get detailed info about the Pod:
+#   kubectl describe pod nginx-pod

@@ -1,0 +1,75 @@
+# ============================================================
+# TASK 7: Create a NetworkPolicy to Restrict Traffic to a Pod
+# ============================================================
+
+# --- The backend Pod to protect ---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-pod
+  labels:
+    app: backend
+spec:
+  containers:
+    - name: nginx
+      image: nginx
+      ports:
+        - containerPort: 80
+
+---
+# --- Part B: A frontend Pod ---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-pod
+  labels:
+    role: frontend
+spec:
+  containers:
+    - name: nginx
+      image: nginx
+
+---
+# --- Part C: NetworkPolicy ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-only
+spec:
+  podSelector:
+    matchLabels:
+      app: backend # This policy applies to Pods labeled app=backend
+
+  policyTypes:
+    - Ingress # This if for  controlling incoming traffic
+
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              role: frontend # Only allow traffic from Pods labeled role=frontend
+
+      ports:
+        - protocol: TCP
+          port: 80 # Only allow traffic on port 80 from frontend Pods
+
+
+# ============================================================
+# COMMANDS TO APPLY AND VERIFY
+# ============================================================
+
+# Apply all three resources:
+# kubectl apply -f K8sLab_Paulino_Sosa_Task7.yaml
+
+# Verify the NetworkPolicy was created:
+#   kubectl get networkpolicy allow-frontend-only
+#   kubectl describe networkpolicy allow-frontend-only
+
+# Test 1: Traffic from frontend:
+#   kubectl exec frontend-pod -- wget -qO- --timeout=5 http://$(kubectl get pod backend-pod -o jsonpath='{.status.podIP}')
+
+# Test 2: Traffic FROM another Pod, no role=frontend label, should fail or timeout:
+#   kubectl run test-pod --image=busybox --rm -it --restart=Never -- wget -qO- --timeout=5 http://<backend-pod-ip>
+
+# Get backend Pod IP for manual testing:
+#   kubectl get pod backend-pod -o wide

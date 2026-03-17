@@ -1,0 +1,42 @@
+# ============================================================
+# TASK 2: Create a Deployment with 3 replicas and verify rollout
+# ============================================================
+
+apiVersion: apps/v1 # Deployments live in the apps API group
+kind: Deployment
+metadata:
+  name: web-deploy # Name of the Deployment — referenced in rollout commands
+spec:
+  replicas: 3 # We want exactly 3 identical Pods running at all times
+  selector:
+    matchLabels:
+      app: web # The Deployment manages Pods that have this label
+  template: # This is the Pod "blueprint" the Deployment uses to create Pods
+    metadata:
+      labels:
+        app: web # Each created Pod gets this label — must match selector above
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.19 # Specific nginx version as required by the task
+          ports:
+            - containerPort: 80
+
+# ============================================================
+# COMMANDS TO APPLY AND VERIFY
+# ============================================================
+
+# Apply the deployment, Kubernetes will create 3 Pods automatically:
+#   kubectl apply -f K8sLab_Paulino_Sosa_Task2.yaml
+
+# Check the rollout status:
+#   kubectl rollout status deployment/web-deploy
+
+# List all Pods from this Deployment:
+#   kubectl get pods -l app=web
+
+# View high-level Deployment info:
+#   kubectl get deployment web-deploy
+
+# Detailed description with events and replica set info:
+#   kubectl describe deployment web-deploy

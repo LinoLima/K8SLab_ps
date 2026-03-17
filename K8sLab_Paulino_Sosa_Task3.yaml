@@ -1,0 +1,32 @@
+# ============================================================
+# TASK 3: Create a Service to expose a Deployment internally
+# ============================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-deploy-service
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+
+# ============================================================
+# COMMANDS TO APPLY AND VERIFY
+# ============================================================
+
+# Apply the Service to the cluster:
+#   kubectl apply -f K8sLab_Paulino_Sosa_Task3.yaml
+
+# Verify the Service was created and has a ClusterIP assigned:
+#   kubectl get service web-deploy-service
+
+# See which Pods the Service is routing traffic to:
+#   kubectl describe service web-deploy-service
+
+# Optional: Test internal connectivity from within the cluster by running a temp Pod:
+#   kubectl run test-pod --image=busybox --rm -it --restart=Never -- wget -qO- http://web-deploy-service

@@ -1,0 +1,42 @@
+# ============================================================
+# TASK 4: Create a ConfigMap and mount it as Environment Variables
+# ============================================================
+
+# --- Part A: The ConfigMap ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  ENV: "prod"
+
+---
+# --- Part B: A Pod that uses the ConfigMap as an env variable ---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: configmap-pod
+spec:
+  containers:
+    - name: app-container
+      image: nginx
+      env:
+        - name: ENV
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: ENV
+
+# ============================================================
+# COMMANDS TO APPLY AND VERIFY
+# ============================================================
+
+# Apply both the ConfigMap and the Pod in one command:
+#   kubectl apply -f K8sLab_Paulino_Sosa_Task4.yaml
+
+# Verify the ConfigMap was created and inspect its data:
+#   kubectl get configmap app-config
+#   kubectl describe configmap app-config
+
+# Confirm the environment variable is set inside the running Pod:
+#   kubectl exec configmap-pod -- env | grep ENV
